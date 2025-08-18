@@ -29,7 +29,9 @@ const contentScriptEntryPointFactory = {
   // add entry points here
 
   /** @type {ContentScriptEntryPoint[]} */
-  entryPoints: [],
+  entryPoints: [
+    new ContentScriptEntryPoint("summaryWindow", "summaryWindow.tsx"),
+  ],
   optimize: function (chunkName) {
     if (this.entryPoints.length === 0) {
       return true;
@@ -50,6 +52,7 @@ module.exports = {
     options: path.resolve("src/options/options.tsx"),
     background: path.resolve("src/background/background.ts"),
     contentScript: path.resolve("src/contentScript/contentScript.tsx"),
+    summaryWindow: path.resolve("src/contentScript/summaryWindow.tsx"),
   },
   module: {
     rules: [
@@ -116,6 +119,7 @@ module.exports = {
         );
         return (
           chunk.name !== "contentScript" &&
+          chunk.name !== "summaryWindow" &&
           chunk.name !== "background" &&
           contentChunksOptimized
         );

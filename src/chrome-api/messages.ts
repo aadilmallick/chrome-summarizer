@@ -3,6 +3,15 @@ type Listener = (
   sender: chrome.runtime.MessageSender,
   sendResponse: (response?: any) => void
 ) => void;
+
+function validatePayload(payload: any) {
+  if (payload.type) {
+    throw new Error(
+      `Payload object with "type" property is not allowed. Please choose a different property name.`
+    );
+  }
+}
+
 export class MessagesOneWay<PayloadType = undefined, ResponseType = undefined> {
   private listener: Listener | null = null;
   static channels: string[] = [];
@@ -18,6 +27,7 @@ export class MessagesOneWay<PayloadType = undefined, ResponseType = undefined> {
    *
    */
   sendP2P(payload: PayloadType) {
+    validatePayload(payload);
     chrome.runtime.sendMessage({ type: this.channel, ...payload });
   }
 
@@ -26,6 +36,7 @@ export class MessagesOneWay<PayloadType = undefined, ResponseType = undefined> {
    *
    */
   sendC2P(payload: PayloadType) {
+    validatePayload(payload);
     chrome.runtime.sendMessage({ type: this.channel, ...payload });
   }
 
@@ -33,6 +44,7 @@ export class MessagesOneWay<PayloadType = undefined, ResponseType = undefined> {
    * for sending message from a process to a content script
    */
   sendP2C(tabId: number, payload: PayloadType) {
+    validatePayload(payload);
     chrome.tabs.sendMessage(tabId, { type: this.channel, ...payload });
   }
 
@@ -50,6 +62,7 @@ export class MessagesOneWay<PayloadType = undefined, ResponseType = undefined> {
    *
    */
   async sendP2PAsync(payload: PayloadType) {
+    validatePayload(payload);
     return (await chrome.runtime.sendMessage({
       type: this.channel,
       ...payload,
@@ -61,6 +74,7 @@ export class MessagesOneWay<PayloadType = undefined, ResponseType = undefined> {
    *
    */
   async sendC2PAsync(payload: PayloadType) {
+    validatePayload(payload);
     return (await chrome.runtime.sendMessage({
       type: this.channel,
       ...payload,
@@ -71,6 +85,7 @@ export class MessagesOneWay<PayloadType = undefined, ResponseType = undefined> {
    * for sending message from a process to a content script async
    */
   async sendP2CAsync(tabId: number, payload: PayloadType) {
+    validatePayload(payload);
     return (await chrome.tabs.sendMessage(tabId, {
       type: this.channel,
       ...payload,
@@ -78,6 +93,7 @@ export class MessagesOneWay<PayloadType = undefined, ResponseType = undefined> {
   }
 
   async sendP2CAsyncWithPing(tabId: number, payload: PayloadType) {
+    validatePayload(payload);
     const response = await MessagesModel.waitForContentScript(
       tabId,
       async () => {
@@ -176,7 +192,7 @@ export class MessagesOneWay<PayloadType = undefined, ResponseType = undefined> {
 }
 
 export class MessagesModel {
-  private static pingContentScript(
+  static pingContentScript(
     tabId: number,
     maxRetries = 15,
     interval = 500
